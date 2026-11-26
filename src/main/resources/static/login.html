@@ -52,8 +52,8 @@
                 <!-- Sign in -->
                 <div class="book-pane active" data-pane="signin">
                     <form id="signin-form">
-                        <h2 class="auth-title">Welcome back</h2>
-                        <p class="auth-sub">Patients, doctors and staff all sign in here.</p>
+                        <h2 class="auth-title" id="signin-title">Welcome back</h2>
+                        <p class="auth-sub" id="signin-sub">Patients, doctors and staff all sign in here.</p>
                         <label>Email<input name="email" type="email" required autocomplete="username"></label>
                         <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
                         <p class="form-error" id="signin-error" role="alert"></p>
@@ -115,6 +115,17 @@
         if (tab) showTab(tab.dataset.tab);
     });
     if (params.get("tab") === "register") showTab("register");
+
+    // Came from "Doctor login" / "Staff login"
+    const PORTAL_TITLES = {
+        "/doctor.html": ["Doctor sign in", "Use the login given to you by hospital staff."],
+        "/admin.html": ["Staff sign in", "Manage patients, doctors and appointments."],
+    };
+    if (PORTAL_TITLES[params.get("next")]) {
+        const [title, sub] = PORTAL_TITLES[params.get("next")];
+        document.getElementById("signin-title").textContent = title;
+        document.getElementById("signin-sub").textContent = sub;
+    }
 
     async function submit(form, errorEl, path, body) {
         errorEl.textContent = "";

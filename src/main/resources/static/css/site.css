@@ -311,6 +311,9 @@ p { margin: 0; }
 }
 .chip:hover { border-color: var(--teal); color: var(--teal); }
 .chip.active { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.reason-picks { margin-top: 10px; }
+.reason-picks small { display: block; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.reason-picks .chip { padding: 7px 14px; font-size: 13px; }
 
 .doctor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
 .doctor {

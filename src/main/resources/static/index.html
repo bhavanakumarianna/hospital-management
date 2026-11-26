@@ -54,6 +54,8 @@
     <div class="wrap infobar-inner">
         <div class="infobar-items">
             <a href="login.html"><svg class="i"><use href="#i-lock"/></svg> Patient portal</a>
+            <a href="login.html?next=/doctor.html">Doctor login</a>
+            <a href="login.html?next=/admin.html">Staff login</a>
             <a href="#visitors" class="hide-sm">Pay a bill</a>
             <a href="#international" class="hide-sm">International patients</a>
             <a href="#careers" class="hide-sm">Careers</a>
@@ -388,6 +390,10 @@
                     <label>Reason for visit
                         <input name="reason" required maxlength="500" placeholder="e.g. Regular check-up, chest pain, follow-up">
                     </label>
+                    <div class="reason-picks" id="book-reasons" hidden>
+                        <small>Common reasons — tap to add, or type your own</small>
+                        <div class="chips"></div>
+                    </div>
                 </fieldset>
                 <div class="book-account" id="book-account"></div>
                 <p class="form-error" id="book-error" role="alert"></p>
@@ -703,7 +709,9 @@
             <span>care@carepointhospital.com</span>
             <a href="#careers">Careers</a>
             <a href="#news">Health library</a>
-            <a href="login.html">Patient &amp; staff sign in</a>
+            <a href="login.html">Patient sign in</a>
+            <a href="login.html?next=/doctor.html">Doctor login</a>
+            <a href="login.html?next=/admin.html">Staff login</a>
         </div>
     </div>
     <div class="wrap footer-bottom">

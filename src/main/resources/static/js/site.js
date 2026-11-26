@@ -7,18 +7,30 @@
 const API = "/api";
 
 const DEPARTMENTS = [
-    { name: "Cardiology", icon: "heart", desc: "Heart and vascular care, ECG, echo and cardiac rehabilitation." },
-    { name: "Neurology", icon: "brain", desc: "Brain, spine and nerve disorders, stroke and epilepsy care." },
-    { name: "Orthopedics", icon: "bone", desc: "Joint replacement, sports injuries, fractures and spine care." },
-    { name: "Pediatrics", icon: "baby", desc: "Complete care for newborns, children and teenagers." },
-    { name: "Gynecology", icon: "venus", desc: "Women's health, pregnancy, maternity and fertility care." },
-    { name: "Dermatology", icon: "sparkle", desc: "Skin, hair and nail conditions, allergies and cosmetic care." },
-    { name: "Oncology", icon: "ribbon", desc: "Cancer screening, chemotherapy and personalised treatment." },
-    { name: "ENT", icon: "ear", desc: "Ear, nose and throat care, hearing and sinus treatment." },
-    { name: "Ophthalmology", icon: "eye", desc: "Eye exams, cataract and retina care, vision correction." },
-    { name: "General Medicine", icon: "stetho", desc: "Diagnosis and treatment of everyday and chronic illness." },
-    { name: "Emergency", icon: "siren", desc: "Round-the-clock trauma, accident and critical care." },
-    { name: "Radiology", icon: "scan", desc: "MRI, CT, X-ray and ultrasound imaging with expert reports." },
+    { name: "Cardiology", icon: "heart", desc: "Heart and vascular care, ECG, echo and cardiac rehabilitation.",
+      concerns: ["Chest pain", "Shortness of breath", "Palpitations", "High blood pressure", "High cholesterol", "Swelling in legs", "ECG / heart check-up", "Follow-up after heart procedure"] },
+    { name: "Neurology", icon: "brain", desc: "Brain, spine and nerve disorders, stroke and epilepsy care.",
+      concerns: ["Headache / migraine", "Dizziness", "Seizures", "Numbness or tingling", "Memory problems", "Tremors", "Back or neck nerve pain", "Stroke follow-up"] },
+    { name: "Orthopedics", icon: "bone", desc: "Joint replacement, sports injuries, fractures and spine care.",
+      concerns: ["Knee pain", "Back pain", "Shoulder pain", "Fracture follow-up", "Sports injury", "Joint stiffness", "Neck pain", "Hip pain"] },
+    { name: "Pediatrics", icon: "baby", desc: "Complete care for newborns, children and teenagers.",
+      concerns: ["Fever", "Cough and cold", "Vaccination", "Growth check-up", "Stomach upset", "Skin rash", "Ear pain", "Newborn check-up"] },
+    { name: "Gynecology", icon: "venus", desc: "Women's health, pregnancy, maternity and fertility care.",
+      concerns: ["Pregnancy check-up", "Irregular periods", "Pelvic pain", "Fertility consultation", "PCOS", "Menopause symptoms", "Pap smear / screening"] },
+    { name: "Dermatology", icon: "sparkle", desc: "Skin, hair and nail conditions, allergies and cosmetic care.",
+      concerns: ["Acne", "Skin rash / itching", "Hair loss", "Eczema", "Psoriasis", "Mole check", "Skin allergy", "Nail problems"] },
+    { name: "Oncology", icon: "ribbon", desc: "Cancer screening, chemotherapy and personalised treatment.",
+      concerns: ["Cancer screening", "Lump or swelling", "Chemotherapy follow-up", "Second opinion", "Unexplained weight loss", "Review of test results"] },
+    { name: "ENT", icon: "ear", desc: "Ear, nose and throat care, hearing and sinus treatment.",
+      concerns: ["Ear pain", "Hearing loss", "Sinus problems", "Sore throat", "Tonsillitis", "Nosebleeds", "Snoring", "Ringing in ears"] },
+    { name: "Ophthalmology", icon: "eye", desc: "Eye exams, cataract and retina care, vision correction.",
+      concerns: ["Blurred vision", "Eye test / glasses", "Red or itchy eyes", "Cataract", "Eye pain", "Floaters", "Diabetic eye check"] },
+    { name: "General Medicine", icon: "stetho", desc: "Diagnosis and treatment of everyday and chronic illness.",
+      concerns: ["Fever", "Cold and flu", "Diabetes check-up", "Blood pressure check", "Fatigue", "Stomach pain", "Annual health check-up", "Lab results review"] },
+    { name: "Emergency", icon: "siren", desc: "Round-the-clock trauma, accident and critical care.",
+      concerns: ["Severe pain", "Injury / accident", "Breathing difficulty", "High fever", "Burns", "Allergic reaction"] },
+    { name: "Radiology", icon: "scan", desc: "MRI, CT, X-ray and ultrasound imaging with expert reports.",
+      concerns: ["X-ray", "MRI scan", "CT scan", "Ultrasound", "Mammogram", "Review of scan report"] },
 ];
 
 // Appointment slots offered each day (30 minutes apart)
@@ -257,7 +269,37 @@ function fillDoctorSelect() {
         ? `<option value="">Select doctor</option>` + doctors.map(d =>
             `<option value="${d.id}">${esc(d.name)}${d.consultationFee ? ` · $${esc(d.consultationFee)}` : ""}</option>`).join("")
         : `<option value="">${spec ? "No available doctors" : "Choose a department first"}</option>`;
+    fillReasonChips();
 }
+
+// Common problems for the chosen department, as tap-to-add chips
+function reasonParts() {
+    return $("#book-form").elements.reason.value
+        .split(",").map(s => s.trim()).filter(Boolean);
+}
+
+function fillReasonChips() {
+    const box = $("#book-reasons");
+    const dept = DEPARTMENTS.find(d => sameSpec(d.name, $("#book-department").value));
+    box.hidden = !dept;
+    if (!dept) return;
+    const chosen = reasonParts().map(s => s.toLowerCase());
+    box.querySelector(".chips").innerHTML = dept.concerns.map(c =>
+        `<button type="button" class="chip${chosen.includes(c.toLowerCase()) ? " active" : ""}" data-reason="${esc(c)}">${esc(c)}</button>`).join("");
+}
+
+$("#book-reasons").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-reason]");
+    if (!chip) return;
+    const reason = chip.dataset.reason;
+    const parts = reasonParts();
+    const at = parts.findIndex(p => sameSpec(p, reason));
+    if (at >= 0) parts.splice(at, 1); else parts.push(reason);
+    $("#book-form").elements.reason.value = parts.join(", ");
+    fillReasonChips();
+});
+
+$("#book-form").elements.reason.addEventListener("input", fillReasonChips);
 
 async function loadSlots() {
     const select = $("#book-time");
@@ -467,6 +509,7 @@ function restorePendingBooking() {
     $("#book-doctor").value = pending.doctorId || "";
     $("#book-date").value = pending.date || "";
     $("#book-form").elements.reason.value = pending.reason || "";
+    fillReasonChips();
     loadSlots().then(() => { $("#book-time").value = pending.time || ""; });
     showTab("new");
     toast("Welcome back — check the details and confirm your appointment.");
